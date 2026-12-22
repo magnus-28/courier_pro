@@ -28,6 +28,7 @@ export const api = {
   updateConfig: (payload) => apiRequest("/api/config", { method: "PUT", body: JSON.stringify(payload) }),
   getDistance: (address) => apiRequest(`/api/distance?address=${encodeURIComponent(address)}`),
   createBooking: (payload) => apiRequest("/api/book", { method: "POST", body: JSON.stringify(payload) }),
+  sendEnquiry: (payload) => apiRequest("/api/enquiry", { method: "POST", body: JSON.stringify(payload) }),
   listBookings: () => apiRequest("/api/bookings"),
   updateBooking: (payload) => apiRequest("/api/bookings", { method: "PATCH", body: JSON.stringify(payload) }),
   login: (email, password) => apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),

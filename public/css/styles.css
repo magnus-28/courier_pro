@@ -4,6 +4,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: #f8fafc;
   color: #0f172a;
+  overflow-x: hidden;
 }
 
 .nav-link.active {
@@ -18,25 +19,80 @@ body {
 
 .tab-panel.active {
   display: block;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.25s ease-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Sliding Carousel */
+.slider-track {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scroll Reveal Sliding Effects */
+.reveal-slide {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-slide.reveal-left {
+  transform: translateX(-28px);
+}
+
+.reveal-slide.reveal-right {
+  transform: translateX(28px);
+}
+
+.reveal-slide.is-visible {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* Snake Roadmap Dashed Path Animation */
+@keyframes dashFlow {
+  to { stroke-dashoffset: -48; }
+}
+
+.snake-dash {
+  stroke-dasharray: 10 8;
+  animation: dashFlow 1.8s linear infinite;
+}
+
+.roadmap-node {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.roadmap-node.active-step {
+  transform: translateY(-4px) scale(1.02);
+  border-color: #2563eb;
+  box-shadow: 0 14px 30px -10px rgba(37, 99, 235, 0.28);
+}
+
+/* Clean Single-Page Receipt Printing */
 @media print {
-  body * { visibility: hidden; }
-  #receipt-print-area, #receipt-print-area * { visibility: visible; }
-  #receipt-print-area {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    background: white;
-    padding: 24px;
+  header, main, footer, #toast-container, .no-print {
+    display: none !important;
+  }
+  #receipt-modal {
+    position: static !important;
+    display: block !important;
+    background: white !important;
+    padding: 0 !important;
+    inset: auto !important;
+    overflow: visible !important;
+  }
+  #receipt-modal > div {
     box-shadow: none !important;
+    max-width: 100% !important;
+    margin: 0 !important;
     border: none !important;
   }
-  .no-print { display: none !important; }
+  #receipt-print-area {
+    padding: 16px !important;
+  }
 }

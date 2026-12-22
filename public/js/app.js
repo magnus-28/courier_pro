@@ -7,8 +7,9 @@ let state = {
     shopAddress: "597W+C6J, Uma Nagar, Rasulpur Saidpur Bazid, Rasulpur Saiyad Salem, Bihar 842004",
     shopLat: 26.163587,
     shopLng: 85.395516,
-    shopPhone: "+91 98350 42004",
-    upiId: "courierpro.umanagar@upi",
+    shopPhone: "+91 9334915791",
+    shopEmail: "manashmanish271@gmail.com",
+    upiId: "magnus28@slc",
     customQrDataUrl: "",
     markupPct: 40,
     pickupPerKm: 20
@@ -95,15 +96,16 @@ function populateSectorSelects() {
 function syncGlobalShopInfo() {
   const s = state.settings;
   document.getElementById("header-shop-name").textContent = s.shopName;
-  document.getElementById("book-shop-address-banner").textContent = s.shopAddress;
-  document.getElementById("contact-shop-address").textContent = s.shopAddress;
-  document.getElementById("contact-shop-coords").textContent = `${s.shopLat}, ${s.shopLng}`;
+  const aboutAddr = document.getElementById("about-shop-address");
+  if (aboutAddr) aboutAddr.textContent = s.shopAddress;
   document.getElementById("contact-shop-phone").textContent = s.shopPhone;
+  const cEmail = document.getElementById("contact-shop-email");
+  if (cEmail) cEmail.textContent = s.shopEmail || "manashmanish271@gmail.com";
+  const cUpi = document.getElementById("contact-shop-upi");
+  if (cUpi) cUpi.textContent = s.upiId;
   document.getElementById("home-pickup-rate-stat").textContent = `₹${s.pickupPerKm}/km`;
   document.getElementById("pickup-rate-label").textContent = `₹${s.pickupPerKm}`;
-  document.getElementById("summary-markup-pct").textContent = s.markupPct;
   document.getElementById("summary-pickup-rate").textContent = s.pickupPerKm;
-  document.getElementById("rates-markup-badge").textContent = s.markupPct;
   document.getElementById("rates-pickup-badge").textContent = s.pickupPerKm;
   document.getElementById("booking-upi-id").textContent = s.upiId;
 
@@ -246,8 +248,7 @@ function openReceiptModal(b) {
   if (!b) return;
   lastViewedReceiptBooking = b;
   document.getElementById("rec-shop-name").textContent = state.settings.shopName;
-  document.getElementById("rec-shop-address").textContent = state.settings.shopAddress;
-  document.getElementById("rec-shop-phone").textContent = `Phone: ${state.settings.shopPhone} | UPI: ${state.settings.upiId}`;
+  document.getElementById("rec-shop-phone").textContent = `Phone: ${state.settings.shopPhone} | Email: ${state.settings.shopEmail || "manashmanish271@gmail.com"} | UPI: ${state.settings.upiId}`;
   document.getElementById("rec-id").textContent = b.id;
   document.getElementById("rec-date").textContent = b.createdAt;
   document.getElementById("rec-sender").textContent = b.senderName;
@@ -295,21 +296,165 @@ function renderPublicRateTable() {
   </tr>`).join("");
 }
 
-function renderFaq() {
-  const faqs = [
-    { q: "How is my parcel shipping price calculated?", a: "Shipping charges follow our updated 17-sector tariff (Jetline rate list + 40% backend markup) based on destination sector, parcel type (DOX, Non-Dox Surface, or Non-Dox Air), and weight slab." },
-    { q: "How much does Home Pickup cost?", a: "Home pickup is charged at ₹20 per km based on road distance from our Uma Nagar shop (597W+C6J, Uma Nagar, Rasulpur Saidpur Bazid, Bihar 842004). Dropping the parcel at our shop counter is free (₹0)." },
-    { q: "How is road distance measured?", a: "Our backend uses free OpenStreetMap Nominatim geocoding and OSRM road routing to compute driving distance automatically—no paid Google Maps key required." },
-    { q: "How do I pay for my booking?", a: "Scan our shop's UPI QR code (or copy the UPI ID) and pay directly via any UPI app, or choose Cash on Delivery/Pickup. Our staff verifies and marks your booking as Paid." },
-    { q: "Is parcel packaging service available?", a: "Yes! Parcel packaging service is available at our Uma Nagar shop. Packaging charges are not fixed and depend on parcel size, fragility, and packing material required." },
-    { q: "Will I receive a booking confirmation message?", a: "Yes! Right after booking, a confirmation message is sent to your mobile number stating that your parcel is successfully booked and tracking details will be provided shortly (or that your parcel will be picked up shortly if you chose Home Pickup)." }
-  ];
+const ROADMAP_STEPS = {
+  1: { num: "01", title: "Step 1: Book Online in Seconds", desc: "Enter sender, receiver, and parcel weight. Auto-detect your sector and see the full fare upfront with zero hidden charges." },
+  2: { num: "02", title: "Step 2: Home Pickup & Optional Packaging", desc: "Bring your parcel to our counter for ₹0 or book ₹20/km doorstep pickup. Protective packaging is available (charges vary by parcel size & material)." },
+  3: { num: "03", title: "Step 3: Pay via UPI or Cash on Delivery", desc: "Scan our QR or pay directly to UPI ID magnus28@slc, or choose Cash on Delivery/Pickup. Print your receipt immediately." },
+  4: { num: "04", title: "Step 4: Instant Booking Confirmation", desc: "Your booking goes straight to our dispatch team—you receive confirmation right away, and tracking details are shared shortly." },
+  5: { num: "05", title: "Step 5: Fast Pan-India Delivery", desc: "Your shipment moves reliably via Surface or Air Express across all 17 Indian delivery sectors right to the receiver's door." }
+};
+
+const POLISHED_FAQS = [
+  {
+    q: "How does Home Pickup work and what are the charges?",
+    a: "When you choose Home Pickup during booking, our rider collects the parcel right from your doorstep. Home pickup is charged at ₹20 per km based on road distance measured automatically via OpenStreetMap. Dropping your parcel at our counter is completely free (₹0)."
+  },
+  {
+    q: "Is Parcel Packaging Service available?",
+    a: "Yes! We offer protective parcel packaging including corrugated boxes, bubble wrap, and waterproof sealing. Packaging charges are not fixed—they depend on parcel size, fragility, and the packing material required, and are confirmed at handover."
+  },
+  {
+    q: "What payment methods do you accept?",
+    a: "You can pay directly via any UPI app (GPay, PhonePe, Paytm) using our QR code or official UPI ID magnus28@slc, or select Cash on Delivery / Pickup. No money passes through the website; our team verifies your payment at handover."
+  },
+  {
+    q: "When will I receive confirmation and tracking details?",
+    a: "As soon as you submit a booking, your order is logged immediately with a printable Booking ID receipt. If you choose Drop at Shop, tracking details will be shared shortly; if you choose Home Pickup, our rider will reach out and pick up your parcel shortly."
+  },
+  {
+    q: "Which cities and regions across India do you cover?",
+    a: "We deliver across all 17 pan-India courier sectors—covering local city deliveries, Bihar & Jharkhand headquarters and satellite towns, Kolkata, West Bengal, Delhi NCR, Uttar Pradesh, Mumbai, Gujarat, South India metros, Odisha, Guwahati, and the North East via DOX, Surface, and Air Express."
+  },
+  {
+    q: "How can I reach CourierPro for bulk orders or support?",
+    a: "Call us directly at +91 9334915791 or email manashmanish271@gmail.com during operating hours (Monday – Saturday, 9:30 AM – 8:00 PM) for custom bulk dispatch rates or urgent assistance."
+  }
+];
+
+let heroSlideIdx = 0;
+let heroSliderTimer = null;
+let reviewSlideIdx = 0;
+let reviewSliderTimer = null;
+let faqAllExpanded = false;
+
+function initInteractiveHome() {
+  // 1. Hero Sliding Carousel
+  const heroTrack = document.getElementById("hero-slider-track");
+  const heroDots = document.querySelectorAll(".slider-dot");
+  const goHeroSlide = (idx) => {
+    heroSlideIdx = (idx + 4) % 4;
+    if (heroTrack) heroTrack.style.transform = `translateX(-${heroSlideIdx * 100}%)`;
+    heroDots.forEach((d, i) => {
+      d.className = i === heroSlideIdx
+        ? "slider-dot w-5 h-2 rounded-full bg-amber-400 transition-all"
+        : "slider-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-all";
+    });
+  };
+  document.getElementById("slider-prev")?.addEventListener("click", () => goHeroSlide(heroSlideIdx - 1));
+  document.getElementById("slider-next")?.addEventListener("click", () => goHeroSlide(heroSlideIdx + 1));
+  heroDots.forEach((d) => d.addEventListener("click", () => goHeroSlide(Number(d.dataset.slide))));
+
+  const startHeroAuto = () => {
+    clearInterval(heroSliderTimer);
+    heroSliderTimer = setInterval(() => goHeroSlide(heroSlideIdx + 1), 4200);
+  };
+  startHeroAuto();
+  const sliderWrap = document.getElementById("hero-slider");
+  sliderWrap?.addEventListener("mouseenter", () => clearInterval(heroSliderTimer));
+  sliderWrap?.addEventListener("mouseleave", startHeroAuto);
+
+  // 2. Customer Reviews Slider
+  const revTrack = document.getElementById("review-slider-track");
+  const revDots = document.querySelectorAll(".review-dot");
+  const goRevSlide = (idx) => {
+    reviewSlideIdx = (idx + 3) % 3;
+    if (revTrack) revTrack.style.transform = `translateX(-${reviewSlideIdx * 100}%)`;
+    revDots.forEach((d, i) => {
+      d.className = i === reviewSlideIdx
+        ? "review-dot w-6 h-2 rounded-full bg-blue-600 transition-all"
+        : "review-dot w-2 h-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all";
+    });
+  };
+  revDots.forEach((d) => d.addEventListener("click", () => goRevSlide(Number(d.dataset.review))));
+  clearInterval(reviewSliderTimer);
+  reviewSliderTimer = setInterval(() => goRevSlide(reviewSlideIdx + 1), 5000);
+
+  // 3. Interactive Snake Roadmap Nodes
+  const nodes = document.querySelectorAll(".roadmap-node");
+  const selectRoadmapStep = (stepNum) => {
+    const info = ROADMAP_STEPS[stepNum];
+    if (!info) return;
+    nodes.forEach((n) => n.classList.toggle("active-step", Number(n.dataset.roadmapStep) === Number(stepNum)));
+    document.getElementById("roadmap-active-num").textContent = info.num;
+    document.getElementById("roadmap-active-title").textContent = info.title;
+    document.getElementById("roadmap-active-desc").textContent = info.desc;
+  };
+  nodes.forEach((n) => {
+    n.addEventListener("click", () => selectRoadmapStep(n.dataset.roadmapStep));
+    n.addEventListener("mouseenter", () => selectRoadmapStep(n.dataset.roadmapStep));
+  });
+
+  // 4. Service Cards Quick-Book Buttons
+  document.querySelectorAll(".service-book-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.quickService) {
+        document.getElementById("book-service").value = btn.dataset.quickService;
+      }
+      if (btn.dataset.quickPickup === "home") {
+        const homeRadio = document.querySelector('input[name="pickup-mode"][value="home"]');
+        if (homeRadio) homeRadio.checked = true;
+      }
+      if (btn.dataset.quickPackaging === "true") {
+        document.getElementById("packaging-needed").checked = true;
+      }
+      switchView("book");
+    });
+  });
+
+  // 5. Scroll Reveal Slide-In Observer
+  const reveals = document.querySelectorAll(".reveal-slide");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+}
+
+function renderPolishedFaqs(filterText = "") {
+  const q = filterText.trim().toLowerCase();
+  const list = POLISHED_FAQS.filter((f) => !q || f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q));
   const container = document.getElementById("faq-list");
-  container.innerHTML = faqs.map((item) => `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-    <button type="button" class="faq-toggle w-full flex items-center justify-between px-5 py-4 text-left font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50"><span>${escapeHtml(item.q)}</span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i></button>
-    <div class="faq-body hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">${escapeHtml(item.a)}</div>
-  </div>`).join("");
-  container.querySelectorAll(".faq-toggle").forEach((btn) => btn.addEventListener("click", () => btn.nextElementSibling.classList.toggle("hidden")));
+  if (!list.length) {
+    container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">No matching questions found. Call us at +91 9334915791 for help.</div>`;
+    return;
+  }
+  container.innerHTML = list.map((item, idx) => `
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:border-blue-300 transition">
+      <button type="button" class="faq-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50">
+        <span>${escapeHtml(item.q)}</span>
+        <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${faqAllExpanded || idx === 0 ? "rotate-180" : ""}"></i>
+      </button>
+      <div class="faq-body ${faqAllExpanded || idx === 0 ? "" : "hidden"} px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">${escapeHtml(item.a)}</div>
+    </div>`).join("");
+  container.querySelectorAll(".faq-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const body = btn.nextElementSibling;
+      const icon = btn.querySelector(".faq-chevron");
+      body.classList.toggle("hidden");
+      if (icon) icon.classList.toggle("rotate-180");
+    });
+  });
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
 }
 
 async function renderAdminView() {
@@ -479,7 +624,14 @@ async function init() {
   updateQuickEstimate();
   updateBookingSummary();
   renderPublicRateTable();
-  renderFaq();
+  renderPolishedFaqs();
+  initInteractiveHome();
+  document.getElementById("faq-search-input")?.addEventListener("input", (e) => renderPolishedFaqs(e.target.value));
+  document.getElementById("faq-toggle-all-btn")?.addEventListener("click", (e) => {
+    faqAllExpanded = !faqAllExpanded;
+    e.target.textContent = faqAllExpanded ? "Collapse All" : "Expand All";
+    renderPolishedFaqs(document.getElementById("faq-search-input").value);
+  });
 
   document.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   document.getElementById("brand-home-btn").addEventListener("click", () => switchView("home"));
@@ -542,10 +694,24 @@ async function init() {
   });
 
   document.getElementById("rate-search-input").addEventListener("input", renderPublicRateTable);
-  document.getElementById("contact-form").addEventListener("submit", (e) => {
+  document.getElementById("contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    showToast("Thank you! Your inquiry has been received by our Uma Nagar desk.", "success");
-    e.target.reset();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const origText = btn ? btn.textContent : "Send Inquiry";
+    if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
+    try {
+      await api.sendEnquiry({
+        name: document.getElementById("contact-name").value.trim(),
+        phone: document.getElementById("contact-phone").value.trim(),
+        message: document.getElementById("contact-msg").value.trim()
+      });
+      showToast("Thank you! Your enquiry has been sent to our team.", "success");
+      e.target.reset();
+    } catch (err) {
+      showToast(err.message || "Could not send enquiry. Please call +91 9334915791.", "error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
   });
 
   document.getElementById("print-receipt-btn").addEventListener("click", () => window.print());
