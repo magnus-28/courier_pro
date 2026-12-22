@@ -2,7 +2,13 @@
   "version": 2,
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/((?!api/|assets/|css/|js/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/((?!api/|assets/|css/|js/|favicon\\.).*)",
+      "destination": "/index.html"
+    }
   ]
 }
