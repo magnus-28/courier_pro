@@ -26,7 +26,8 @@ async function apiRequest(path, options = {}) {
 export const api = {
   getConfig: () => apiRequest("/api/config"),
   updateConfig: (payload) => apiRequest("/api/config", { method: "PUT", body: JSON.stringify(payload) }),
-  getDistance: (address) => apiRequest(`/api/distance?address=${encodeURIComponent(address)}`),
+  getDistance: (address, mode = "dest") => apiRequest(`/api/distance?address=${encodeURIComponent(address)}&mode=${encodeURIComponent(mode)}`),
+  getDistanceByCoords: (lat, lng) => apiRequest(`/api/distance?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`),
   createBooking: (payload) => apiRequest("/api/book", { method: "POST", body: JSON.stringify(payload) }),
   sendEnquiry: (payload) => apiRequest("/api/enquiry", { method: "POST", body: JSON.stringify(payload) }),
   listBookings: () => apiRequest("/api/bookings"),

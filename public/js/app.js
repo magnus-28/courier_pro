@@ -665,7 +665,7 @@ async function init() {
     const statusEl = document.getElementById("pickup-osm-status");
     statusEl.textContent = "Calculating road distance via OpenStreetMap...";
     try {
-      const res = await api.getDistance(addr);
+      const res = await api.getDistance(addr, "pickup");
       if (res.ok) {
         document.getElementById("pickup-distance-km").value = res.km;
         statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">${res.km} km</span> (${escapeHtml(res.source)}) → Pickup: <strong>${formatINR(res.km * state.settings.pickupPerKm)}</strong>`;
@@ -674,6 +674,33 @@ async function init() {
         statusEl.innerHTML = `<span class="text-amber-700">${escapeHtml(res.message)}</span>`;
       }
     } catch (err) { statusEl.textContent = err.message; }
+  });
+
+  document.getElementById("calc-pickup-gps-btn")?.addEventListener("click", () => {
+    const statusEl = document.getElementById("pickup-osm-status");
+    if (!navigator.geolocation) {
+      statusEl.innerHTML = `<span class="text-amber-700">GPS not supported on this browser. Enter your area or km manually.</span>`;
+      return;
+    }
+    statusEl.textContent = "Fetching your GPS location...";
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const res = await api.getDistanceByCoords(pos.coords.latitude, pos.coords.longitude);
+          if (res.ok) {
+            document.getElementById("pickup-distance-km").value = res.km;
+            statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">${res.km} km</span> (${escapeHtml(res.source)}) → Pickup: <strong>${formatINR(res.km * state.settings.pickupPerKm)}</strong>`;
+            updateBookingSummary();
+          }
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      },
+      () => {
+        statusEl.innerHTML = `<span class="text-amber-700">Location permission denied. Type your area (e.g. Chandwara, Muzaffarpur) or enter km manually.</span>`;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   });
 
   document.getElementById("calc-dest-osm-btn").addEventListener("click", async () => {
