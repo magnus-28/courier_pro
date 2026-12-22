@@ -214,6 +214,8 @@ async function handleBookingSubmit(e) {
   const payload = {
     senderName,
     senderPhone,
+    senderEmail: document.getElementById("sender-email").value.trim(),
+    packagingNeeded: document.getElementById("packaging-needed").checked,
     pickupMode,
     pickupAddress,
     pickupDistanceKm: pickupMode === "home" ? parseFloat(document.getElementById("pickup-distance-km").value) || 0.5 : 0,
@@ -263,65 +265,12 @@ function openReceiptModal(b) {
   document.getElementById("rec-pay-method").textContent = b.paymentMethod;
   document.getElementById("rec-pay-status").textContent = b.paymentStatus;
   document.getElementById("rec-status").textContent = b.status;
+  document.getElementById("rec-packaging-note").classList.toggle("hidden", !b.packagingNeeded);
+  const fallbackMsg = b.pickupMode === "home"
+    ? `Hi ${b.senderName}, your parcel (Booking ID: ${b.id}) is successfully booked! Your parcel will be picked up shortly, and tracking details will be provided shortly.`
+    : `Hi ${b.senderName}, your parcel (Booking ID: ${b.id}) is successfully booked! Tracking details will be provided shortly.`;
+  document.getElementById("rec-customer-msg-text").textContent = b.customerMessage || fallbackMsg;
   document.getElementById("receipt-modal").classList.remove("hidden");
-}
-
-function renderSampleTrackChips() {
-  const holder = document.getElementById("sample-track-chips");
-  ["CP-20261222-1001", "CP-20261222-1002"].forEach((id) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "font-mono bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-700 px-2.5 py-1 rounded-lg transition";
-    btn.textContent = id;
-    btn.addEventListener("click", () => {
-      document.getElementById("track-input").value = id;
-      handleTrackLookup(id);
-    });
-    holder.appendChild(btn);
-  });
-}
-
-async function handleTrackLookup(queryId) {
-  const id = (queryId || "").trim().toUpperCase();
-  const box = document.getElementById("track-result");
-  if (!id) return;
-  box.innerHTML = `<div class="text-center text-sm text-slate-500 py-6">Looking up ${escapeHtml(id)}...</div>`;
-  try {
-    const { booking: b } = await api.trackBooking(id);
-    const steps = ["Booked", "Picked Up", "In Transit", "Delivered"];
-    const currentIdx = steps.indexOf(b.status);
-    const timelineHtml = b.status === "Cancelled"
-      ? `<div class="rounded-xl bg-red-50 border border-red-200 p-4 text-center text-red-700 font-bold text-sm">This booking has been Cancelled.</div>`
-      : `<div class="grid grid-cols-4 gap-2">${steps.map((step, i) => `<div class="flex flex-col items-center text-center"><div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${i <= currentIdx ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-500"}">${i + 1}</div><div class="mt-1.5 text-xs font-semibold ${i <= currentIdx ? "text-blue-700" : "text-slate-400"}">${step}</div></div>`).join("")}</div>`;
-
-    box.innerHTML = `
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <div class="text-xs text-slate-500">Booking ID</div>
-            <div class="text-xl font-extrabold font-mono text-slate-900">${escapeHtml(b.id)}</div>
-            <div class="text-xs text-slate-500">Booked on ${escapeHtml(b.createdAt)}</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full text-xs font-bold ${b.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">${escapeHtml(b.paymentStatus)} (${escapeHtml(b.paymentMethod)})</span>
-            <button type="button" id="track-open-receipt-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">Print Receipt</button>
-          </div>
-        </div>
-        ${timelineHtml}
-        <div class="grid sm:grid-cols-2 gap-4 text-sm pt-2">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs font-bold uppercase text-slate-500 mb-1">From</div><div class="font-bold text-slate-900">${escapeHtml(b.senderName)}</div><div class="text-xs text-slate-600">${escapeHtml(b.pickupAddress)}</div></div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs font-bold uppercase text-slate-500 mb-1">To</div><div class="font-bold text-slate-900">${escapeHtml(b.receiverName)}</div><div class="text-xs text-slate-600">${escapeHtml(b.destAddress)}</div></div>
-        </div>
-        <div class="flex flex-wrap justify-between gap-2 text-xs text-slate-600 bg-blue-50/70 border border-blue-100 rounded-xl px-4 py-3">
-          <span><strong>Sector:</strong> ${escapeHtml(b.sectorName)}</span>
-          <span><strong>Parcel:</strong> ${escapeHtml(b.slabLabel)} (${b.weightKg} kg)</span>
-          <span><strong>Total:</strong> ${formatINR(b.totalAmount)}</span>
-        </div>
-      </div>`;
-    document.getElementById("track-open-receipt-btn").addEventListener("click", () => openReceiptModal(b));
-  } catch {
-    box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-sm text-red-700 font-semibold">No booking found for ID <span class="font-mono">${escapeHtml(id)}</span>.</div>`;
-  }
 }
 
 function renderPublicRateTable() {
@@ -352,7 +301,8 @@ function renderFaq() {
     { q: "How much does Home Pickup cost?", a: "Home pickup is charged at ₹20 per km based on road distance from our Uma Nagar shop (597W+C6J, Uma Nagar, Rasulpur Saidpur Bazid, Bihar 842004). Dropping the parcel at our shop counter is free (₹0)." },
     { q: "How is road distance measured?", a: "Our backend uses free OpenStreetMap Nominatim geocoding and OSRM road routing to compute driving distance automatically—no paid Google Maps key required." },
     { q: "How do I pay for my booking?", a: "Scan our shop's UPI QR code (or copy the UPI ID) and pay directly via any UPI app, or choose Cash on Delivery/Pickup. Our staff verifies and marks your booking as Paid." },
-    { q: "How do I track my parcel?", a: "Enter your unique Booking ID on the Track page anytime to check live status." }
+    { q: "Is parcel packaging service available?", a: "Yes! Parcel packaging service is available at our Uma Nagar shop. Packaging charges are not fixed and depend on parcel size, fragility, and packing material required." },
+    { q: "Will I receive a booking confirmation message?", a: "Yes! Right after booking, a confirmation message is sent to your mobile number stating that your parcel is successfully booked and tracking details will be provided shortly (or that your parcel will be picked up shortly if you chose Home Pickup)." }
   ];
   const container = document.getElementById("faq-list");
   container.innerHTML = faqs.map((item) => `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
@@ -368,12 +318,10 @@ async function renderAdminView() {
   if (!currentAdminUser) {
     loginPanel.classList.remove("hidden");
     workspace.classList.add("hidden");
-    document.getElementById("nav-admin-label").textContent = "Admin";
     return;
   }
   loginPanel.classList.add("hidden");
   workspace.classList.remove("hidden");
-  document.getElementById("nav-admin-label").textContent = currentAdminUser.role === "owner" ? "Owner" : "Staff";
   document.getElementById("admin-user-name").textContent = currentAdminUser.name;
   document.getElementById("admin-user-email").textContent = currentAdminUser.email;
   document.getElementById("admin-avatar").textContent = currentAdminUser.name.charAt(0).toUpperCase();
@@ -532,7 +480,6 @@ async function init() {
   updateBookingSummary();
   renderPublicRateTable();
   renderFaq();
-  renderSampleTrackChips();
 
   document.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   document.getElementById("brand-home-btn").addEventListener("click", () => switchView("home"));
@@ -592,11 +539,6 @@ async function init() {
         statusEl.innerHTML = `<span class="text-amber-700">${escapeHtml(res.message)}</span>`;
       }
     } catch (err) { statusEl.textContent = err.message; }
-  });
-
-  document.getElementById("track-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    handleTrackLookup(document.getElementById("track-input").value);
   });
 
   document.getElementById("rate-search-input").addEventListener("input", renderPublicRateTable);
@@ -765,6 +707,14 @@ async function init() {
       showToast(`Created staff account for ${account.name}.`, "success");
     } catch (err) { showToast(err.message, "error"); }
   });
+
+  const checkDirectAdminRoute = () => {
+    if (window.location.hash === "#admin" || window.location.pathname === "/admin") {
+      switchView("admin");
+    }
+  };
+  checkDirectAdminRoute();
+  window.addEventListener("hashchange", checkDirectAdminRoute);
 
   if (window.lucide && typeof window.lucide.createIcons === "function") {
     window.lucide.createIcons();
