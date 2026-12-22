@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourierPro — Express Parcel Booking &amp; Management (Muzaffarpur, Bihar)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <button type="button" id="brand-home-btn" class="flex items-center gap-2.5 text-left focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="package-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-900 text-base leading-tight tracking-tight" id="header-shop-name">CourierPro</div>
+            <div class="text-[11px] text-slate-500 font-medium leading-tight">Uma Nagar, Bihar 842004</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Primary">
+          <button type="button" data-view="home" class="nav-link active px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">Home</button>
+          <button type="button" data-view="book" class="nav-link px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">Book Parcel</button>
+          <button type="button" data-view="track" class="nav-link px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">Track</button>
+          <button type="button" data-view="services" class="nav-link px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">Services &amp; Rates</button>
+          <button type="button" data-view="about" class="nav-link px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">About</button>
+          <button type="button" data-view="contact" class="nav-link px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">Contact</button>
+          <button type="button" data-view="faq" class="nav-link px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">FAQ</button>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <button type="button" data-view="book" class="hidden sm:inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Book Now</span>
+          </button>
+          <button type="button" id="nav-admin-btn" data-view="admin" class="inline-flex items-center gap-1.5 border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold px-3 py-2 rounded-lg transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+            <span id="nav-admin-label">Admin</span>
+          </button>
+          <button type="button" id="mobile-menu-toggle" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <button type="button" data-view="home" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Home</button>
+      <button type="button" data-view="book" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Book Parcel</button>
+      <button type="button" data-view="track" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Track Parcel</button>
+      <button type="button" data-view="services" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Services &amp; Rates</button>
+      <button type="button" data-view="about" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">About</button>
+      <button type="button" data-view="contact" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contact</button>
+      <button type="button" data-view="faq" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">FAQ</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="tab-panel active">
+      <!-- Hero -->
+      <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 text-blue-200 px-3 py-1 rounded-full text-xs font-semibold">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span>Uma Nagar, Rasulpur Saidpur Bazid, Bihar 842004</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                Fast, Transparent Parcel Booking Across India
+              </h1>
+              <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                Ship documents, surface parcels, and air cargo from our Uma Nagar hub with instant rate calculation, automatic OpenStreetMap road distance, ₹20/km doorstep pickup, and UPI or Cash on Delivery.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" data-view="book" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-lg transition">
+                  <i data-lucide="package-plus" class="w-5 h-5"></i>
+                  <span>Book a Parcel</span>
+                </button>
+                <button type="button" data-view="track" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold px-5 py-3 rounded-xl transition">
+                  <i data-lucide="search" class="w-5 h-5"></i>
+                  <span>Track Booking ID</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-4 pt-3 border-t border-white/10">
+                <div>
+                  <div class="text-xl sm:text-2xl font-extrabold text-amber-400">17</div>
+                  <div class="text-xs text-slate-300">India Sectors</div>
+                </div>
+                <div>
+                  <div class="text-xl sm:text-2xl font-extrabold text-amber-400" id="home-pickup-rate-stat">₹20/km</div>
+                  <div class="text-xs text-slate-300">Home Pickup</div>
+                </div>
+                <div>
+                  <div class="text-xl sm:text-2xl font-extrabold text-amber-400">UPI / COD</div>
+                  <div class="text-xs text-slate-300">Flexible Payment</div>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-6">
+              <div class="rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-slate-800">
+                <img src="/assets/hero-hub.png" alt="CourierPro Uma Nagar Express Hub" class="w-full max-w-full h-auto object-cover" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Instant Estimator + Tracking Strip -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-6 grid md:grid-cols-12 gap-5 items-end">
+          <div class="md:col-span-4">
+            <label for="quick-sector" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Destination Sector</label>
+            <select id="quick-sector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="quick-service" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Parcel Type</label>
+            <select id="quick-service" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="dox">DOX (Documents up to 1kg)</option>
+              <option value="surface">NON-DOX Surface (Per Kg)</option>
+              <option value="air">NON-DOX Air (Per Kg)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label for="quick-weight" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Weight (kg)</label>
+            <input id="quick-weight" type="number" step="0.1" min="0.05" value="0.25" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div class="md:col-span-3 flex items-center justify-between gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2">
+            <div>
+              <div class="text-[11px] font-semibold text-blue-700 uppercase">Estimated Fare</div>
+              <div id="quick-estimate-val" class="text-xl font-extrabold text-slate-900">₹28</div>
+            </div>
+            <button type="button" id="quick-proceed-btn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">Book</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">How CourierPro Works</h2>
+          <p class="text-slate-600 mt-2 text-sm sm:text-base">Book online in under two minutes with exact sector pricing and live distance calculation.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3"><i data-lucide="clipboard-list" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-slate-900">1. Enter Details</h3>
+            <p class="text-sm text-slate-600 mt-1">Fill sender, receiver, destination address, and parcel weight. Choose shop drop-off or home pickup.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3"><i data-lucide="route" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-slate-900">2. Auto Distance &amp; Rate</h3>
+            <p class="text-sm text-slate-600 mt-1">Free OpenStreetMap routing calculates road distance from Uma Nagar. Home pickup is charged at ₹20/km.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3"><i data-lucide="qr-code" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-slate-900">3. Pay via UPI or COD</h3>
+            <p class="text-sm text-slate-600 mt-1">Scan our shop QR code to pay via any UPI app or select Cash on Delivery. Get a printable receipt instantly.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3"><i data-lucide="radar" class="w-5 h-5"></i></div>
+            <h3 class="font-bold text-slate-900">4. Track Anytime</h3>
+            <p class="text-sm text-slate-600 mt-1">Use your unique Booking ID on our website to check live dispatch status from Booked to Delivered.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: BOOK PARCEL ==================== -->
+    <section id="view-book" class="tab-panel">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Book a Parcel</h1>
+          <p class="text-sm text-slate-600 mt-1">Origin Hub: <span id="book-shop-address-banner" class="font-medium text-slate-800"></span></p>
+        </div>
+
+        <form id="booking-form" novalidate class="grid lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Form Fields -->
+          <div class="lg:col-span-8 space-y-6">
+
+            <!-- Sender & Pickup -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <i data-lucide="user" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-bold text-slate-900 text-lg">Sender &amp; Pickup Details</h2>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="sender-name" class="block text-xs font-semibold text-slate-700 mb-1">Sender Full Name *</label>
+                  <input id="sender-name" type="text" required placeholder="e.g. Rajesh Kumar" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+                <div>
+                  <label for="sender-phone" class="block text-xs font-semibold text-slate-700 mb-1">Sender Mobile (10 digits) *</label>
+                  <input id="sender-phone" type="tel" required placeholder="e.g. 9876543210" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+              </div>
+
+              <!-- Pickup Mode Toggle -->
+              <div>
+                <span class="block text-xs font-semibold text-slate-700 mb-2">Handover Mode *</span>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="pickup-mode" value="shop" checked class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition flex items-start gap-3">
+                      <i data-lucide="store" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+                      <div>
+                        <div class="font-bold text-sm text-slate-900">Drop at Shop (₹0)</div>
+                        <div class="text-xs text-slate-600">Bring parcel to our Uma Nagar counter</div>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="pickup-mode" value="home" class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition flex items-start gap-3">
+                      <i data-lucide="bike" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                      <div>
+                        <div class="font-bold text-sm text-slate-900">Home Pickup (<span id="pickup-rate-label">₹20</span>/km)</div>
+                        <div class="text-xs text-slate-600">Road distance from Uma Nagar shop</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Home Pickup Address Box -->
+              <div id="home-pickup-box" class="hidden bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
+                <div>
+                  <label for="pickup-address" class="block text-xs font-semibold text-slate-700 mb-1">Home Pickup Address (Muzaffarpur / Nearby) *</label>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="pickup-address" type="text" placeholder="e.g. Zero Mile Chowk, Muzaffarpur, Bihar" class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <button type="button" id="calc-pickup-osm-btn" class="inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                      <i data-lucide="navigation" class="w-4 h-4"></i>
+                      <span>Calculate Pickup km</span>
+                    </button>
+                  </div>
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 items-center">
+                  <div>
+                    <label for="pickup-distance-km" class="block text-xs font-semibold text-slate-700 mb-1">Pickup Road Distance from Shop (km)</label>
+                    <input id="pickup-distance-km" type="number" step="0.1" min="0.5" value="2.5" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  </div>
+                  <div id="pickup-osm-status" class="text-xs text-slate-600 bg-white border border-amber-200 rounded-xl px-3 py-2.5">
+                    Click <strong>Calculate Pickup km</strong> for live OpenStreetMap road distance from Uma Nagar, or adjust km directly.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Receiver & Destination -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <i data-lucide="map-pinned" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-bold text-slate-900 text-lg">Receiver &amp; Destination</h2>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="receiver-name" class="block text-xs font-semibold text-slate-700 mb-1">Receiver Full Name *</label>
+                  <input id="receiver-name" type="text" required placeholder="e.g. Priya Sharma" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+                <div>
+                  <label for="receiver-phone" class="block text-xs font-semibold text-slate-700 mb-1">Receiver Mobile (10 digits) *</label>
+                  <input id="receiver-phone" type="tel" required placeholder="e.g. 9123456789" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+              </div>
+              <div>
+                <label for="dest-address" class="block text-xs font-semibold text-slate-700 mb-1">Full Destination Address (City, State &amp; PIN) *</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="dest-address" type="text" required placeholder="e.g. Boring Road, Patna, Bihar 800001" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <button type="button" id="calc-dest-osm-btn" class="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                    <i data-lucide="compass" class="w-4 h-4"></i>
+                    <span>Auto Route (OSM)</span>
+                  </button>
+                </div>
+                <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                <div id="dest-osm-status" class="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
+                  <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500"></i>
+                  <span>Uses free OpenStreetMap (Nominatim + OSRM) to measure road distance from Uma Nagar and suggest your Jetline sector.</span>
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="book-sector" class="block text-xs font-semibold text-slate-700 mb-1">Destination Sector (Rate Zone) *</label>
+                  <select id="book-sector" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
+                <div>
+                  <label for="dest-distance-km" class="block text-xs font-semibold text-slate-700 mb-1">Road Distance from Shop (km)</label>
+                  <input id="dest-distance-km" type="number" step="0.1" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Parcel Details -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <i data-lucide="box" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-bold text-slate-900 text-lg">Parcel Details</h2>
+              </div>
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="book-service" class="block text-xs font-semibold text-slate-700 mb-1">Service Type *</label>
+                  <select id="book-service" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="dox">DOX (Documents)</option>
+                    <option value="surface">NON-DOX Surface</option>
+                    <option value="air">NON-DOX Air</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="book-weight" class="block text-xs font-semibold text-slate-700 mb-1">Parcel Weight *</label>
+                  <div class="flex">
+                    <input id="book-weight" type="number" step="0.05" min="0.01" value="0.25" required class="w-full rounded-l-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <select id="book-weight-unit" class="rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 px-2.5 text-xs font-bold text-slate-700 outline-none">
+                      <option value="kg">kg</option>
+                      <option value="g">g</option>
+                    </select>
+                  </div>
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+                <div>
+                  <label for="parcel-contents" class="block text-xs font-semibold text-slate-700 mb-1">Contents Description *</label>
+                  <input id="parcel-contents" type="text" required placeholder="e.g. Legal documents, Clothes" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <p class="field-error hidden text-xs text-red-600 mt-1"></p>
+                </div>
+              </div>
+              <div id="service-na-warning" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-700 font-medium"></div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <i data-lucide="wallet" class="w-5 h-5 text-blue-600"></i>
+                <h2 class="font-bold text-slate-900 text-lg">Payment Method</h2>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment-method" value="UPI/QR" checked class="peer sr-only" />
+                  <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition flex items-start gap-3">
+                    <i data-lucide="qr-code" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+                    <div>
+                      <div class="font-bold text-sm text-slate-900">UPI / QR Code</div>
+                      <div class="text-xs text-slate-600">Pay shop directly via GPay, PhonePe, Paytm</div>
+                    </div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment-method" value="Cash on Delivery" class="peer sr-only" />
+                  <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition flex items-start gap-3">
+                    <i data-lucide="banknote" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div>
+                      <div class="font-bold text-sm text-slate-900">Cash on Delivery / Pickup</div>
+                      <div class="text-xs text-slate-600">Pay cash to our counter or pickup agent</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- UPI QR Preview -->
+              <div id="upi-payment-panel" class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row items-center gap-4">
+                <div id="booking-qr-holder" class="w-32 h-32 bg-white p-2 rounded-xl border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden"></div>
+                <div class="space-y-1.5 text-center sm:text-left">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Shop UPI ID</div>
+                  <div class="flex items-center justify-center sm:justify-start gap-2">
+                    <code id="booking-upi-id" class="text-sm font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200"></code>
+                    <button type="button" id="copy-upi-btn" class="text-xs font-semibold text-slate-600 hover:text-blue-700 px-2 py-1 rounded border border-slate-300 bg-white">Copy</button>
+                  </div>
+                  <p class="text-xs text-slate-600">No money passes through this app. Pay directly to our shop UPI and share the transaction reference at pickup/drop-off; staff will mark your booking <strong>Paid</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Price Summary -->
+          <div class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+              <div class="bg-slate-900 text-white px-5 py-4">
+                <div class="text-xs font-semibold uppercase tracking-wider text-amber-400">Instant Price Breakdown</div>
+                <div class="text-2xl font-extrabold mt-0.5" id="summary-total">₹28</div>
+              </div>
+              <div class="p-5 space-y-3 text-sm">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-600">Sector</span>
+                  <span id="summary-sector" class="font-semibold text-slate-900 text-right">—</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-600">Service &amp; Slab</span>
+                  <span id="summary-slab" class="font-semibold text-slate-900 text-right">—</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-600">Parcel Shipping Charge</span>
+                  <span id="summary-parcel-charge" class="font-bold text-slate-900">₹0</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-600" id="summary-pickup-label">Home Pickup Charge</span>
+                  <span id="summary-pickup-charge" class="font-bold text-slate-900">₹0</span>
+                </div>
+                <div class="flex justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
+                  <span>Shop to Destination Road Distance</span>
+                  <span id="summary-dest-km" class="font-semibold text-slate-700">—</span>
+                </div>
+                <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+                  <span class="font-bold text-slate-900">Total Payable</span>
+                  <span id="summary-total-bottom" class="text-xl font-extrabold text-blue-700">₹28</span>
+                </div>
+                <button type="submit" id="confirm-booking-btn" class="w-full mt-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  <span>Confirm Booking &amp; Get Receipt</span>
+                </button>
+                <p class="text-[11px] text-slate-500 text-center">Prices reflect updated tariff (+<span id="summary-markup-pct">40</span>% applied) &amp; ₹<span id="summary-pickup-rate">20</span>/km home pickup.</p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: TRACK PARCEL ==================== -->
+    <section id="view-track" class="tab-panel">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="text-center mb-8">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Track Your Parcel</h1>
+          <p class="text-sm text-slate-600 mt-1">Enter your unique CourierPro Booking ID to view live dispatch status and payment confirmation.</p>
+        </div>
+
+        <form id="track-form" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
+          <input id="track-input" type="text" placeholder="Enter Booking ID (e.g. CP-20261222-1001)" class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl transition inline-flex items-center justify-center gap-2">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Track Now</span>
+          </button>
+        </form>
+
+        <!-- Quick Sample Chips -->
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span>Try sample IDs:</span>
+          <div id="sample-track-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Track Result Area -->
+        <div id="track-result" class="mt-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SERVICES & RATES ==================== -->
+    <section id="view-services" class="tab-panel">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Services &amp; Updated Rate Card</h1>
+            <p class="text-sm text-slate-600 mt-1">All 17 pan-India courier sectors with updated tariff (+<span id="rates-markup-badge">40</span>% applied). Home pickup: <strong>₹<span id="rates-pickup-badge">20</span>/km</strong> from Uma Nagar shop.</p>
+          </div>
+          <div class="w-full sm:w-72">
+            <input id="rate-search-input" type="text" placeholder="Search sector or city (e.g. Delhi, Bihar)..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm text-left">
+              <thead class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="px-4 py-3">#</th>
+                  <th class="px-4 py-3">Sector</th>
+                  <th class="px-3 py-3 text-right">DOX 0–100g</th>
+                  <th class="px-3 py-3 text-right">DOX 101–250g</th>
+                  <th class="px-3 py-3 text-right">DOX 251–500g</th>
+                  <th class="px-3 py-3 text-right">DOX 501g–1Kg</th>
+                  <th class="px-3 py-3 text-right">Surface 1–10Kg (/kg)</th>
+                  <th class="px-3 py-3 text-right">Surface &gt;10Kg (/kg)</th>
+                  <th class="px-3 py-3 text-right">Air 1–10Kg (/kg)</th>
+                  <th class="px-3 py-3 text-right">Air &gt;10Kg (/kg)</th>
+                </tr>
+              </thead>
+              <tbody id="public-rate-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ABOUT ==================== -->
+    <section id="view-about" class="tab-panel">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full">About CourierPro</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Your Local Express Courier Partner in Muzaffarpur, Bihar</h1>
+          <p class="text-slate-600 leading-relaxed">
+            Operating from <strong>597W+C6J, Uma Nagar, Rasulpur Saidpur Bazid, Rasulpur Saiyad Salem, Bihar 842004</strong>, CourierPro connects households, students, and local businesses in Muzaffarpur with 17 nationwide delivery sectors across Bihar, Jharkhand, Kolkata, Delhi NCR, Mumbai, South India, and the North East.
+          </p>
+          <p class="text-slate-600 leading-relaxed">
+            Every booking uses transparent sector-based weight slabs for Documents (DOX), Surface Cargo, and Air Express, paired with free OpenStreetMap road-distance measurement and straightforward ₹20/km doorstep pickup from our Uma Nagar counter.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 pt-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900">Direct Shop Verification</div>
+              <p class="text-xs text-slate-600 mt-1">Pay directly via shop UPI/QR or cash on pickup/delivery with zero middleman gateway fees.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900">OpenStreetMap Routing</div>
+              <p class="text-xs text-slate-600 mt-1">Accurate road distances calculated automatically without proprietary map charges.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900">Instant Printable Receipts</div>
+              <p class="text-xs text-slate-600 mt-1">Every shipment gets a unique Booking ID for fast counter handover and online status checks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: CONTACT ==================== -->
+    <section id="view-contact" class="tab-panel">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-12 gap-6">
+        <div class="md:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h1 class="text-2xl font-extrabold text-slate-900">Visit Our Shop</h1>
+          <div class="space-y-3 text-sm text-slate-700">
+            <div class="flex items-start gap-3">
+              <i data-lucide="map-pin" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+              <div>
+                <div class="font-bold text-slate-900">Shop Address</div>
+                <div id="contact-shop-address">597W+C6J, Uma Nagar, Rasulpur Saidpur Bazid, Rasulpur Saiyad Salem, Bihar 842004</div>
+                <div class="text-xs text-slate-500 mt-0.5">GPS: <span id="contact-shop-coords">26.163587, 85.395516</span></div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <i data-lucide="phone" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+              <div>
+                <div class="font-bold text-slate-900">Phone / Counter Desk</div>
+                <div id="contact-shop-phone">+91 98350 00000</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <i data-lucide="clock" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+              <div>
+                <div class="font-bold text-slate-900">Operating Hours</div>
+                <div>Monday – Saturday: 9:30 AM – 8:00 PM<br/>Sunday: Closed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-4">Send a Message</h2>
+          <form id="contact-form" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
+                <input id="contact-name" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label for="contact-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                <input id="contact-phone" type="tel" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="contact-msg" class="block text-xs font-semibold text-slate-700 mb-1">Message / Bulk Parcel Inquiry *</label>
+              <textarea id="contact-msg" rows="4" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">Send Inquiry</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FAQ ==================== -->
+    <section id="view-faq" class="tab-panel">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div class="text-center">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Frequently Asked Questions</h1>
+          <p class="text-sm text-slate-600 mt-1">Everything you need to know about pricing, home pickup, payments, and tracking.</p>
+        </div>
+        <div id="faq-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ADMIN ==================== -->
+    <section id="view-admin" class="tab-panel">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Admin Sign-In Card -->
+        <div id="admin-login-panel" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-8 space-y-5">
+          <div class="text-center space-y-1">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Admin Sign In</h1>
+            <p class="text-xs text-slate-500">Sign in as Shop Owner or Staff to manage bookings.</p>
+          </div>
+          <form id="admin-login-form" class="space-y-4">
+            <div>
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="login-email" type="email" required value="owner@courierpro.in" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input id="login-password" type="password" required value="owner123" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <p id="login-error" class="hidden text-xs text-red-600 font-medium"></p>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition">Sign In</button>
+          </form>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-2">
+            <div class="font-bold text-slate-700">Quick Demo Accounts:</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="fill-owner-btn" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 hover:bg-indigo-100">Owner (Full Access)</button>
+              <button type="button" id="fill-staff-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold border border-slate-300 hover:bg-slate-200">Staff (Bookings Only)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Authenticated Admin Workspace -->
+        <div id="admin-workspace" class="hidden space-y-6">
+          <!-- Admin Top Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold" id="admin-avatar">O</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 class="font-extrabold text-slate-900 text-lg" id="admin-user-name">Shop Owner</h1>
+                  <span id="admin-role-badge" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Owner</span>
+                </div>
+                <div class="text-xs text-slate-500" id="admin-user-email">owner@courierpro.in</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-admin-tab="bookings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Bookings</button>
+              <button type="button" data-admin-tab="settings" id="admin-tab-settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Pricing &amp; Shop Settings</button>
+              <button type="button" data-admin-tab="staff" id="admin-tab-staff" class="admin-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Staff Accounts</button>
+              <button type="button" id="admin-logout-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50">Sign Out</button>
+            </div>
+          </div>
+
+          <!-- Admin Sub-Tab: Bookings -->
+          <div id="admin-panel-bookings" class="space-y-5">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 uppercase">Total Bookings</div>
+                <div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 uppercase">Active / In Transit</div>
+                <div id="kpi-active" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 uppercase">Paid Revenue</div>
+                <div id="kpi-paid" class="text-2xl font-extrabold text-emerald-600 mt-1">₹0</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="text-xs font-semibold text-slate-500 uppercase">Unpaid / Pending</div>
+                <div id="kpi-unpaid" class="text-2xl font-extrabold text-amber-600 mt-1">₹0</div>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
+              <div class="flex flex-wrap gap-3 flex-1 min-w-[240px]">
+                <input id="admin-search" type="text" placeholder="Search Booking ID, sender, receiver, phone..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                <select id="admin-filter-status" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                  <option value="All">All Statuses</option>
+                  <option value="Booked">Booked</option>
+                  <option value="Picked Up">Picked Up</option>
+                  <option value="In Transit">In Transit</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+                <select id="admin-filter-payment" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                  <option value="All">All Payments</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Unpaid">Unpaid</option>
+                </select>
+              </div>
+              <button type="button" id="export-csv-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+
+            <!-- Bookings Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="min-w-full text-sm text-left">
+                  <thead class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                    <tr>
+                      <th class="px-4 py-3">Booking ID &amp; Date</th>
+                      <th class="px-4 py-3">Sender / Pickup</th>
+                      <th class="px-4 py-3">Receiver / Sector</th>
+                      <th class="px-4 py-3">Parcel &amp; Total</th>
+                      <th class="px-4 py-3">Status</th>
+                      <th class="px-4 py-3">Payment</th>
+                      <th class="px-4 py-3 text-right">Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-bookings-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Sub-Tab: Owner Settings -->
+          <div id="admin-panel-settings" class="hidden space-y-6">
+            <div class="grid lg:grid-cols-2 gap-6">
+              <!-- Shop & Payment Settings -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <h2 class="text-lg font-extrabold text-slate-900">Shop &amp; UPI Payment Details</h2>
+                <form id="shop-settings-form" class="space-y-3.5">
+                  <div>
+                    <label for="set-shop-name" class="block text-xs font-semibold text-slate-700 mb-1">Shop Name</label>
+                    <input id="set-shop-name" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div>
+                    <label for="set-shop-address" class="block text-xs font-semibold text-slate-700 mb-1">Shop Address</label>
+                    <input id="set-shop-address" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label for="set-shop-lat" class="block text-xs font-semibold text-slate-700 mb-1">Shop Latitude</label>
+                      <input id="set-shop-lat" type="number" step="0.000001" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label for="set-shop-lng" class="block text-xs font-semibold text-slate-700 mb-1">Shop Longitude</label>
+                      <input id="set-shop-lng" type="number" step="0.000001" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="set-shop-phone" class="block text-xs font-semibold text-slate-700 mb-1">Shop Phone</label>
+                      <input id="set-shop-phone" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label for="set-upi-id" class="block text-xs font-semibold text-slate-700 mb-1">Shop UPI ID</label>
+                      <input id="set-upi-id" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="set-qr-upload" class="block text-xs font-semibold text-slate-700 mb-1">Upload Custom UPI QR Image (Optional)</label>
+                    <div class="flex items-center gap-3">
+                      <input id="set-qr-upload" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                      <button type="button" id="reset-qr-btn" class="text-xs text-slate-500 hover:text-red-600 underline">Use Default QR</button>
+                    </div>
+                  </div>
+                  <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">Save Shop &amp; UPI Settings</button>
+                </form>
+              </div>
+
+              <!-- Global Markup & Home Pickup Settings -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <h2 class="text-lg font-extrabold text-slate-900">Pricing Rules &amp; Home Pickup</h2>
+                <form id="pricing-rules-form" class="space-y-4">
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="set-markup-pct" class="block text-xs font-semibold text-slate-700 mb-1">Rate List Markup (%)</label>
+                      <input id="set-markup-pct" type="number" step="1" min="0" max="300" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                      <p class="text-[11px] text-slate-500 mt-1">Default: +40% applied to Jetline base rate list.</p>
+                    </div>
+                    <div>
+                      <label for="set-pickup-per-km" class="block text-xs font-semibold text-slate-700 mb-1">Home Pickup Rate (₹ / km)</label>
+                      <input id="set-pickup-per-km" type="number" step="1" min="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                      <p class="text-[11px] text-slate-500 mt-1">Default: ₹20/km from Uma Nagar shop.</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">Apply Markup &amp; Save</button>
+                    <button type="button" id="reset-default-rates-btn" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold px-4 py-2.5 rounded-xl text-sm transition">Reset to Jetline +40%</button>
+                  </div>
+                </form>
+                <div class="rounded-xl bg-blue-50 border border-blue-200 p-3.5 text-xs text-blue-900">
+                  <strong>Active Backend Pricing:</strong> Every sector below starts from the uploaded Jetline Rate List (`JETLINE RATE 1`, `JETLINE RATE`, `JETLINE AIR`) increased by <strong>40%</strong>. You can fine-tune any individual cell below and click <strong>Save Rate Table</strong>.
+                </div>
+              </div>
+            </div>
+
+            <!-- Editable Sector Rate Matrix -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-extrabold text-slate-900">Backend Sector Rate Table (₹)</h3>
+                  <p class="text-xs text-slate-500">Edit any rate directly. Leave blank for N.A. (unavailable service).</p>
+                </div>
+                <button type="button" id="save-rate-matrix-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">Save Rate Table</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-700 uppercase">
+                    <tr>
+                      <th class="px-3 py-2.5">Sector</th>
+                      <th class="px-2 py-2.5">DOX 100g</th>
+                      <th class="px-2 py-2.5">DOX 250g</th>
+                      <th class="px-2 py-2.5">DOX 500g</th>
+                      <th class="px-2 py-2.5">DOX 1Kg</th>
+                      <th class="px-2 py-2.5">Surf 1-10Kg</th>
+                      <th class="px-2 py-2.5">Surf &gt;10Kg</th>
+                      <th class="px-2 py-2.5">Air 1-10Kg</th>
+                      <th class="px-2 py-2.5">Air &gt;10Kg</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owner-rate-matrix-body" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Sub-Tab: Staff Accounts (Owner Only) -->
+          <div id="admin-panel-staff" class="hidden grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Add Staff Account</h2>
+              <p class="text-xs text-slate-500">Staff can view, search, and update booking statuses and payment status, but cannot access Pricing, UPI, or Staff settings.</p>
+              <form id="add-staff-form" class="space-y-3.5">
+                <div>
+                  <label for="staff-name" class="block text-xs font-semibold text-slate-700 mb-1">Staff Name *</label>
+                  <input id="staff-name" type="text" required placeholder="e.g. Amit Verma" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="staff-email" class="block text-xs font-semibold text-slate-700 mb-1">Login Email *</label>
+                  <input id="staff-email" type="email" required placeholder="e.g. amit@courierpro.in" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="staff-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                  <input id="staff-password" type="text" required minlength="4" placeholder="Min 4 characters" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm transition">Create Staff Account</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Active Accounts</h2>
+              <div id="staff-accounts-list" class="divide-y divide-slate-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Receipt Modal -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden my-8">
+      <div id="receipt-print-area" class="p-6 space-y-4">
+        <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+          <div>
+            <div class="text-lg font-extrabold text-slate-900" id="rec-shop-name">CourierPro</div>
+            <div class="text-xs text-slate-500 max-w-xs" id="rec-shop-address"></div>
+            <div class="text-xs text-slate-500" id="rec-shop-phone"></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] uppercase font-bold text-slate-400">Booking ID</div>
+            <div id="rec-id" class="font-mono font-extrabold text-blue-700 text-base"></div>
+            <div id="rec-date" class="text-[11px] text-slate-500"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-xs">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="font-bold text-slate-500 uppercase text-[10px] mb-1">Sender</div>
+            <div id="rec-sender" class="font-bold text-slate-900"></div>
+            <div id="rec-sender-phone" class="text-slate-600"></div>
+            <div id="rec-pickup-info" class="text-slate-600 mt-1"></div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="font-bold text-slate-500 uppercase text-[10px] mb-1">Receiver</div>
+            <div id="rec-receiver" class="font-bold text-slate-900"></div>
+            <div id="rec-receiver-phone" class="text-slate-600"></div>
+            <div id="rec-dest-address" class="text-slate-600 mt-1"></div>
+          </div>
+        </div>
+        <div class="text-xs border-t border-b border-slate-200 py-3 space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Sector</span><span id="rec-sector" class="font-semibold text-slate-900"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Service &amp; Weight</span><span id="rec-parcel" class="font-semibold text-slate-900"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Road Distance (Shop to Dest.)</span><span id="rec-dist" class="font-semibold text-slate-900"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Parcel Shipping Charge</span><span id="rec-parcel-amt" class="font-semibold text-slate-900"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Home Pickup Charge</span><span id="rec-pickup-amt" class="font-semibold text-slate-900"></span></div>
+          <div class="flex justify-between pt-2 border-t border-slate-100 text-sm font-extrabold text-slate-900">
+            <span>Total Amount</span>
+            <span id="rec-total" class="text-blue-700"></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <div>Payment: <strong id="rec-pay-method"></strong> (<span id="rec-pay-status" class="font-bold"></span>)</div>
+          <div>Status: <strong id="rec-status" class="text-blue-700"></strong></div>
+        </div>
+      </div>
+      <div class="no-print bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex items-center justify-end gap-2">
+        <button type="button" id="print-receipt-btn" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print Receipt</span>
+        </button>
+        <button type="button" id="close-receipt-btn" class="text-xs font-bold text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div><strong class="text-white">CourierPro</strong> — 597W+C6J, Uma Nagar, Rasulpur Saidpur Bazid, Rasulpur Saiyad Salem, Bihar 842004</div>
+      <div>Powered by Free OpenStreetMap Routing &amp; Jetline Updated Tariff (+40%)</div>
+    </div>
+  </footer>
+
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

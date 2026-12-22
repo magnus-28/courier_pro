@@ -1,0 +1,13 @@
+{
+  "name": "courierpro-bihar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CourierPro — Courier Booking & Management System (Uma Nagar, Bihar 842004) with +40% Jetline Rate Engine, ₹20/km Home Pickup & OpenStreetMap Routing",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "npx vercel dev"
+  }
+}
